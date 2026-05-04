@@ -2,8 +2,9 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
 import api from '../api/axios';
-import { Film } from 'lucide-react';
+import { Film, Mail, Lock, ArrowRight } from 'lucide-react';
 import toast, { Toaster } from 'react-hot-toast';
+import { motion } from 'framer-motion';
 
 const Login = () => {
     const navigate = useNavigate();
@@ -18,88 +19,96 @@ const Login = () => {
             const { data } = await api.post('/users/login', formData);
             if (data.success) {
                 login(data.user, data.token);
-                toast.success('Logged in successfully!');
+                toast.success('Welcome back to CineStream!', {
+                    icon: '🎬',
+                    style: { borderRadius: '15px', background: '#333', color: '#fff' }
+                });
                 setTimeout(() => navigate('/'), 1000);
             }
         } catch (error) {
-            toast.error(error.response?.data?.message || 'Login failed');
+            toast.error(error.response?.data?.message || 'Login failed. Please check credentials.');
         } finally {
             setLoading(false);
         }
     };
 
     return (
-        <div className="min-h-screen bg-[#0a0a0a] flex flex-col justify-center py-12 sm:px-6 lg:px-8 relative">
-            <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=2070&auto=format&fit=crop')] bg-cover opacity-20" />
+        <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center p-4 relative overflow-hidden text-white">
+            {/* Animated Background Elements */}
+            <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-purple-600/20 rounded-full blur-[120px] animate-pulse"></div>
+            <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-indigo-600/20 rounded-full blur-[120px] animate-pulse" style={{ animationDelay: '1s' }}></div>
+            
             <Toaster position="top-center" />
             
-            <div className="sm:mx-auto sm:w-full sm:max-w-md relative z-10">
-                <div className="flex justify-center">
-                    <Film className="w-12 h-12 text-purple-500" />
+            <motion.div 
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="w-full max-w-[450px] z-10"
+            >
+                <div className="text-center mb-10">
+                    <div className="inline-flex p-4 bg-purple-600 rounded-[2rem] shadow-[0_0_40px_rgba(147,51,234,0.4)] mb-6">
+                        <Film className="w-10 h-10 text-white" />
+                    </div>
+                    <h1 className="text-4xl font-black text-white tracking-tighter mb-2">WELCOME BACK</h1>
+                    <p className="text-gray-500 font-bold uppercase tracking-widest text-xs">Enter your details to continue your cinematic journey</p>
                 </div>
-                <h2 className="mt-6 text-center text-3xl font-extrabold text-white">
-                    Sign in to your account
-                </h2>
-            </div>
 
-            <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md relative z-10">
-                <div className="bg-white/10 backdrop-blur-md py-8 px-4 shadow-[0_0_40px_rgba(147,51,234,0.15)] sm:rounded-2xl sm:px-10 border border-white/10">
+                <div className="glass p-10 rounded-[3rem] border border-white/5 shadow-2xl">
                     <form className="space-y-6" onSubmit={handleSubmit}>
                         <div>
-                            <label className="block text-sm font-medium text-gray-300">Email address</label>
-                            <div className="mt-1">
+                            <label className="block text-xs font-black text-gray-400 uppercase tracking-widest mb-3 ml-1">Email Address</label>
+                            <div className="relative group">
+                                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500 group-focus-within:text-purple-500 transition-colors" />
                                 <input
                                     type="email"
                                     required
-                                    className="appearance-none block w-full px-3 py-2 border border-white/20 rounded-lg shadow-sm placeholder-gray-400 bg-white/5 text-white focus:outline-none focus:ring-purple-500 focus:border-purple-500 sm:text-sm"
+                                    placeholder="name@example.com"
+                                    className="w-full pl-12 pr-4 py-4 bg-white/5 border border-white/10 rounded-2xl text-white placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-purple-600/50 focus:border-purple-600 transition-all font-medium"
                                     onChange={(e) => setFormData({...formData, email: e.target.value})}
                                 />
                             </div>
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium text-gray-300">Password</label>
-                            <div className="mt-1">
+                            <div className="flex justify-between items-center mb-3 ml-1">
+                                <label className="block text-xs font-black text-gray-400 uppercase tracking-widest">Password</label>
+                                <button type="button" className="text-xs font-bold text-purple-500 hover:text-purple-400">Forgot?</button>
+                            </div>
+                            <div className="relative group">
+                                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500 group-focus-within:text-purple-500 transition-colors" />
                                 <input
                                     type="password"
                                     required
-                                    className="appearance-none block w-full px-3 py-2 border border-white/20 rounded-lg shadow-sm placeholder-gray-400 bg-white/5 text-white focus:outline-none focus:ring-purple-500 focus:border-purple-500 sm:text-sm"
+                                    placeholder="••••••••"
+                                    className="w-full pl-12 pr-4 py-4 bg-white/5 border border-white/10 rounded-2xl text-white placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-purple-600/50 focus:border-purple-600 transition-all font-medium"
                                     onChange={(e) => setFormData({...formData, password: e.target.value})}
                                 />
                             </div>
                         </div>
 
-                        <div>
-                            <button
-                                type="submit"
-                                disabled={loading}
-                                className="w-full flex justify-center py-2.5 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-purple-600 hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 focus:ring-offset-gray-900 disabled:opacity-50 transition-colors"
-                            >
-                                {loading ? 'Signing in...' : 'Sign in'}
-                            </button>
-                        </div>
+                        <button
+                            type="submit"
+                            disabled={loading}
+                            className="w-full bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-white py-4 rounded-2xl font-black text-lg transition-all shadow-[0_10px_30px_rgba(147,51,234,0.3)] flex items-center justify-center gap-2 group"
+                        >
+                            {loading ? 'SIGNING IN...' : (
+                                <>
+                                    SIGN IN <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                                </>
+                            )}
+                        </button>
                     </form>
 
-                    <div className="mt-6">
-                        <div className="relative">
-                            <div className="absolute inset-0 flex items-center">
-                                <div className="w-full border-t border-white/10" />
-                            </div>
-                            <div className="relative flex justify-center text-sm">
-                                <span className="px-2 bg-transparent text-gray-400 backdrop-blur-md">
-                                    New to CineStream?
-                                </span>
-                            </div>
-                        </div>
-
-                        <div className="mt-6 text-center">
-                            <Link to="/register" className="text-purple-400 hover:text-purple-300 font-medium transition-colors">
-                                Create an account
+                    <div className="mt-10 pt-8 border-t border-white/5 text-center">
+                        <p className="text-gray-500 font-bold text-sm">
+                            NEW TO CINESTREAM?{' '}
+                            <Link to="/register" className="text-purple-500 hover:text-purple-400 ml-1 transition-colors underline underline-offset-4 decoration-2">
+                                CREATE AN ACCOUNT
                             </Link>
-                        </div>
+                        </p>
                     </div>
                 </div>
-            </div>
+            </motion.div>
         </div>
     );
 };
